@@ -2,6 +2,19 @@
 
 **dbv** is a browser-based MongoDB viewer and editor secured with Keycloak OAuth2/JWT. It runs entirely in Docker and exposes a React UI accessible from any browser.
 
+## Key features
+
+- Browse databases and collections in a resizable sidebar
+- View, filter, sort, and project documents in **Table** or **Tree** view
+- **MQL mode** — MongoDB Query Language with schema-aware Monaco autocomplete
+- **SQL mode** — write familiar SQL `SELECT` statements; automatically translated to MQL filter / sort / projection / limit with a live preview
+- Edit documents via a schema-driven form editor or full JSON editor
+- Manage indexes, view schema inference, run aggregation pipelines
+- Import / export collections as JSON
+- Run arbitrary MongoDB commands from a built-in command palette
+- Role-based access: `dbv-viewer` (read-only) and `dbv-admin` (read + write)
+- 12 supported UI languages
+
 ## Pages
 
 | Page | Description |

@@ -31,12 +31,48 @@ Each open collection gets a tab. Tabs show the collection name and can be closed
 
 Documents are displayed in a **table view** by default. Click the tree-view icon in the toolbar to switch to JSON tree view.
 
-| Feature | How |
+### Query modes
+
+The query bar supports two modes, toggled with the **MQL / SQL** button group:
+
+**MQL mode** (default) — write MongoDB Query Language directly:
+
+| Field | Description |
 |---|---|
-| Filter | Enter a JSON filter in the filter bar (e.g. `{"status":"active"}`) |
-| Sort | Click a column header; click again to reverse |
-| Projection | Click the columns icon to show/hide fields |
-| Pagination | Use the ◀ ▶ buttons; page size is configurable |
+| Filter | JSON filter expression, e.g. `{"status":"active"}` or `{"age":{"$gt":18}}` |
+| Sort | JSON sort expression, e.g. `{"price":-1}` (descending) or `{"name":1}` (ascending) |
+| Projection | JSON projection, e.g. `{"name":1,"price":1,"_id":0}` |
+| Limit | Maximum number of documents to return |
+
+All fields are powered by Monaco with **schema-aware autocomplete** (field names, BSON types, and operators like `$gt`, `$in`, `$regex`, `$elemMatch` are suggested automatically). Press **Ctrl+Enter** (inside any editor) or **Apply** to run; **Clear** resets all fields.
+
+**SQL mode** — query with familiar SQL `SELECT` syntax:
+
+- Type a standard SQL `SELECT` statement; it is translated to the equivalent MQL automatically
+- A **live MQL preview** is shown below the editor so you can inspect the translation before applying
+- Press **Ctrl+Enter** or **Apply** to run
+
+Supported SQL → MQL translations:
+
+| SQL clause | MongoDB equivalent |
+|---|---|
+| `WHERE field = 'val'` | `$eq` |
+| `WHERE field != 'val'` | `$ne` |
+| `WHERE field > / >= / < / <= val` | `$gt / $gte / $lt / $lte` |
+| `AND / OR / NOT` | `$and / $or / $nor` |
+| `LIKE '%x%'` | `$regex` |
+| `IN (...) / NOT IN (...)` | `$in / $nin` |
+| `BETWEEN a AND b` | range filter |
+| `IS NULL / IS NOT NULL` | `$eq: null / $ne: null` |
+| `ORDER BY field DESC` | sort |
+| `SELECT col1, col2` | projection |
+| `LIMIT n` | limit |
+
+Example: `SELECT name, age FROM users WHERE status = 'active' ORDER BY age DESC LIMIT 20`
+
+### Pagination
+
+Use the ◀ ▶ buttons at the bottom of the document table; page size is configurable (10 / 20 / 50 / 100).
 
 ## Editing documents
 
