@@ -18,6 +18,12 @@ The UI is fully localised using **react-i18next**.
 | `hi` | हिन्दी | 🇮🇳 |
 | `ja` | 日本語 | 🇯🇵 |
 | `zh-CN` | 中文 (Simplified) | 🇨🇳 |
+| `el` | Ελληνικά | 🇬🇷 |
+| `ko` | 한국어 | 🇰🇷 |
+| `pl` | Polski | 🇵🇱 |
+| `ru` | Русский | 🇷🇺 |
+| `uk` | Українська | 🇺🇦 |
+| `ur` | اردو | 🇵🇰 |
 
 ## How it works
 

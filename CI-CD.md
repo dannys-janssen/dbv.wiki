@@ -9,7 +9,9 @@ Runs on every **push** and **pull request** to `main`.
 | Job | Steps |
 |---|---|
 | **Rust** | `cargo fmt --check` → `cargo clippy -D warnings` → `cargo test` |
-| **Frontend** | `npm ci` → `npm run build` |
+| **Frontend** | `npm ci` → `npm run build` → `npm test` |
+
+Workflows use explicit `permissions` blocks (principle of least privilege) to satisfy code-scanning security rules.
 
 ### Docker (`.github/workflows/docker.yml`)
 

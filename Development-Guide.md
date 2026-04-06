@@ -3,7 +3,7 @@
 ## Prerequisites
 
 - Rust (stable, via [rustup](https://rustup.rs/))
-- Node.js 20+
+- Node.js 24+
 - Docker + Docker Compose
 - `cargo-watch` (optional, for hot reload)
 
@@ -48,7 +48,7 @@ dbv/
 │   ├── src/
 │   │   ├── pages/       # BrowserPage, LoginPage
 │   │   ├── components/  # Reusable UI components
-│   │   ├── locales/     # i18n translation files (12 languages)
+│   │   ├── locales/     # i18n translation files (18 languages)
 │   │   └── i18n.ts      # i18next configuration
 │   └── vite.config.ts
 ├── kubernetes/
@@ -56,6 +56,40 @@ dbv/
 ├── Dockerfile
 └── docker-compose.yml
 ```
+
+## Unit tests
+
+The project has unit tests for both the Rust backend and frontend utilities. Run them before every PR.
+
+### Rust
+
+```bash
+cargo test
+```
+
+Key test modules:
+
+| Module | What is tested |
+|---|---|
+| `src/auth/mod.rs` | JWT validation, JWKS cache, claims extraction |
+| `src/config.rs` | Env var parsing and defaults |
+| `src/db/mod.rs` | `mask_uri_password` and URI helpers |
+| `src/errors.rs` | `AppError` → HTTP response mapping |
+| `src/routes/data.rs` | Route handler logic |
+
+### Frontend
+
+```bash
+cd frontend && npm test
+```
+
+Key test files:
+
+| File | What is tested |
+|---|---|
+| `src/utils/bsonFormat.test.ts` | BSON Extended JSON display helpers |
+| `src/utils/mongoSchema.test.ts` | JSON Schema builders for Monaco autocomplete |
+| `src/utils/sqlToMql.test.ts` | SQL→MQL translator (WHERE, ORDER BY, SELECT, LIMIT) |
 
 ## Before every commit
 

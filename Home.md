@@ -13,7 +13,7 @@
 - Import / export collections as JSON
 - Run arbitrary MongoDB commands from a built-in command palette
 - Role-based access: `dbv-viewer` (read-only) and `dbv-admin` (read + write)
-- 12 supported UI languages
+- **18 supported UI languages**
 
 ## Pages
 
