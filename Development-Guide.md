@@ -119,7 +119,9 @@ git tag v1.2.3
 git push origin v1.2.3
 ```
 
-The Docker workflow automatically builds and publishes the multi-arch image to `ghcr.io/dannys-janssen/dbv:1.2.3`.
+The Docker workflow automatically builds and publishes the multi-arch image to `ghcr.io/dannys-janssen/dbv:1.2.3`, `:1.2`, `:1`, and `:latest`.
+
+If you need to publish the image without cutting a release tag, run the Docker workflow manually from GitHub Actions. The published image also includes OCI metadata labels so registries can classify it correctly.
 
 ## Adding a new API endpoint
 

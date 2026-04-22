@@ -15,15 +15,16 @@ Workflows use explicit `permissions` blocks (principle of least privilege) to sa
 
 ### Docker (`.github/workflows/docker.yml`)
 
-Runs on **push to `main`** and on **`v*.*.*` tags**.
+Runs on **`v*.*.*` tags** and via **manual dispatch**.
 
 - Builds multi-arch image: `linux/amd64` + `linux/arm64`
 - Pushes to **`ghcr.io/dannys-janssen/dbv`**
+- Adds OCI labels for authors, vendor, title, documentation, source, description, and license metadata
 
 | Trigger | Tags produced |
 |---|---|
-| Push to `main` | `:latest`, `:sha-<short>` |
-| Tag `v1.2.3` | `:1.2.3`, `:1.2`, `:1`, `:sha-<short>` |
+| Manual dispatch | `:latest`, `:sha-<short>` |
+| Tag `v1.2.3` | `:latest`, `:1.2.3`, `:1.2`, `:1`, `:sha-<short>` |
 
 ### Dependabot
 
@@ -35,6 +36,8 @@ Weekly PRs for Cargo, npm, and GitHub Actions version pins.
 git tag v1.2.3
 git push origin v1.2.3
 ```
+
+You can also trigger the Docker workflow manually from the **Actions** tab when you need an on-demand publish without creating a new release tag.
 
 ## Development workflow
 
