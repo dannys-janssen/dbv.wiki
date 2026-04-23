@@ -4,11 +4,11 @@
 
 ## Key features
 
-- Browse databases and collections in a resizable sidebar
+- Browse databases and collections in a resizable two-column sidebar
 - View, filter, sort, and project documents in **Table** or **Tree** view
 - **MQL mode** — MongoDB Query Language with schema-aware Monaco autocomplete
 - **SQL mode** — write familiar SQL `SELECT` statements; automatically translated to MQL filter / sort / projection / limit with a live preview
-- Edit documents via a schema-driven form editor or full JSON editor
+- Edit documents via a schema-driven form editor or full JSON editor in a larger modal
 - Manage indexes, view schema inference, run aggregation pipelines
 - Import / export collections as JSON
 - Run arbitrary MongoDB commands from a built-in command palette

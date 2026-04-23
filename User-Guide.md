@@ -7,21 +7,23 @@ Navigate to **https://dbv.localhost** and enter your Keycloak credentials. After
 ## Layout
 
 ```
-┌─────────────────────────────────────────┐
-│  Header: title · language selector · logout │
-├──────────────┬──────────────────────────┤
-│  Sidebar     │  Tab bar                 │
-│  (databases  │  ┌──────────────────┐    │
-│   / colls)   │  │ Tab content      │    │
-│              │  │ (table/tree/…)   │    │
-└──────────────┴──────────────────────────┘
+┌──────────────────────────────────────────────────────┐
+│ Header: title · language selector · logout          │
+├──────────────────────────┬───────────────────────────┤
+│ Sidebar                  │ Tab bar                   │
+│ ┌────────┬────────────┐  │ ┌───────────────────────┐ │
+│ │ DBs    │ Collections│  │ │ Tab content           │ │
+│ │        │            │  │ │ (table/tree/…)        │ │
+│ └────────┴────────────┘  │ └───────────────────────┘ │
+└──────────────────────────┴───────────────────────────┘
 ```
 
 ## Sidebar
 
-- **Expand a database** to see its collections
+- The left sidebar is split into two independently scrolling columns: **Databases** on the left and **Collections** on the right
+- **Click a database** to show its collections in the right column
 - **Click a collection** to open it in a new tab
-- The sidebar is resizable by dragging the divider
+- The sidebar is resizable by dragging the divider (default 420 px, up to 700 px)
 
 ## Tabs
 
@@ -76,9 +78,11 @@ Use the ◀ ▶ buttons at the bottom of the document table; page size is config
 
 ## Editing documents
 
-- **Edit**: click the pencil icon on a row → edit JSON in the form editor → Save
+- **Edit**: click the pencil icon on a row → edit in the larger document modal → Save
 - **Delete**: click the trash icon on a row (single) or use bulk select → Delete Selected
 - **Insert**: click **+ New Document** in the toolbar
+- The editor modal can grow to **900 px wide** and **90% of the viewport height**, giving more room for nested fields and longer documents
+- The JSON editor is taller, and the form editor uses larger inputs and a taller scroll area for easier editing
 
 ## Indexes
 
