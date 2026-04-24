@@ -8,7 +8,7 @@ Navigate to **https://dbv.localhost** and enter your Keycloak credentials. After
 
 ```
 ┌──────────────────────────────────────────────────────┐
-│ Header: title · language selector · logout          │
+│ Header: title · language selector · logout           │
 ├──────────────────────────┬───────────────────────────┤
 │ Sidebar                  │ Tab bar                   │
 │ ┌────────┬────────────┐  │ ┌───────────────────────┐ │
