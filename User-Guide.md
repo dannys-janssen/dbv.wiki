@@ -29,6 +29,10 @@ Navigate to **https://dbv.localhost** and enter your Keycloak credentials. After
 
 Each open collection gets a tab. Tabs show the collection name and can be closed with ×. You can have multiple collections open simultaneously.
 
+- **Right-click any tab** to open a context menu with:
+  - **Close Other Tabs** — closes all tabs except the one you right-clicked
+  - **Close All Tabs** — closes every open tab (a new empty tab is created automatically)
+
 ## Viewing documents
 
 Documents are displayed in a **table view** by default. Click the tree-view icon in the toolbar to switch to JSON tree view.
@@ -48,11 +52,16 @@ The query bar supports two modes, toggled with the **MQL / SQL** button group:
 
 All fields are powered by Monaco with **schema-aware autocomplete** (field names, BSON types, and operators like `$gt`, `$in`, `$regex`, `$elemMatch` are suggested automatically). Press **Ctrl+Enter** (inside any editor) or **Apply** to run; **Clear** resets all fields.
 
+- While a query is running the **Apply** button shows **Loading...** and is disabled; an ⏳ status label is displayed alongside
+- After a successful query the elapsed time is shown (for example `42 ms` or `1.23 s`)
+- The Filter, Sort, and Projection editors share a linked **resizable height** - drag the handle below any one of them to resize all three together
+
 **SQL mode** — query with familiar SQL `SELECT` syntax:
 
 - Type a standard SQL `SELECT` statement; it is translated to the equivalent MQL automatically
 - A **live MQL preview** is shown below the editor so you can inspect the translation before applying
 - Press **Ctrl+Enter** or **Apply** to run
+- The SQL editor is **resizable** - drag the handle below it to adjust the editor height independently
 
 Supported SQL → MQL translations:
 
@@ -86,7 +95,10 @@ Use the ◀ ▶ buttons at the bottom of the document table; page size is config
 
 ## Indexes
 
-Click the **Indexes** tab in the toolbar to view existing indexes or create new ones (name, keys, unique, sparse, TTL).
+Click the **Indexes** tab in the toolbar to view existing indexes or create new ones.
+
+- The table shows index name, key fields and directions, unique/sparse flags, TTL, and **partial filter expression** when present
+- The create-index dialog supports an optional **Partial Filter Expression** so the index only covers documents matching a MongoDB query document such as `{"status": "active"}`
 
 ## Schema
 
@@ -96,9 +108,21 @@ Click the **Schema** tab to see an auto-inferred schema from the first 100 docum
 
 Click the **Aggregate** tab to build and run aggregation pipelines.
 
+- Press **Ctrl+Enter** or **Run** to execute
+- While running, the **Run** button is disabled and shows ⏳
+- After a successful run the elapsed time is displayed
+- The pipeline editor is **resizable** - drag the handle below it to adjust the editor height
+- Results are shown in a read-only JSON viewer below the editor
+
 ## Commands
 
-Use the **Commands** bar (bottom of the page) to run raw MongoDB commands (e.g. `db.runCommand({ping:1})`).
+Use the **Commands** tab to run raw MongoDB commands from a split-panel command palette.
+
+- The collection command group includes **`explain`** (find) and **`explainAggregate`** templates, both defaulting to `"verbosity": "executionStats"`
+- The command editor is **resizable** - drag the handle below it to adjust the editor height independently
+- Press **Run** or **Ctrl+Enter** to execute; while running, the button is disabled and shows ⏳
+- After a successful command the elapsed time is displayed
+- Results are shown in a read-only JSON viewer, and errors are highlighted inline
 
 ## Import / Export
 

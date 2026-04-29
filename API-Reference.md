@@ -59,7 +59,7 @@ Authorization: Bearer <JWT>
 | Method | Path | Description |
 |---|---|---|
 | `GET` | `/api/databases/{db}/collections/{coll}/indexes` | List indexes |
-| `POST` | `/api/databases/{db}/collections/{coll}/indexes` | Create index |
+| `POST` | `/api/databases/{db}/collections/{coll}/indexes` | Create index (supports partial filter expression) |
 | `DELETE` | `/api/databases/{db}/collections/{coll}/indexes/{name}` | Drop index |
 
 ### Import / Export
@@ -71,4 +71,4 @@ Authorization: Bearer <JWT>
 ### Commands
 | Method | Path | Description |
 |---|---|---|
-| `POST` | `/api/databases/{db}/command` | Run raw MongoDB command |
+| `POST` | `/api/databases/{db}/command` | Run raw MongoDB command, including explain plan templates |

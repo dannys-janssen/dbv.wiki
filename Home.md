@@ -9,9 +9,12 @@
 - **MQL mode** — MongoDB Query Language with schema-aware Monaco autocomplete
 - **SQL mode** — write familiar SQL `SELECT` statements; automatically translated to MQL filter / sort / projection / limit with a live preview
 - Edit documents via a schema-driven form editor or full JSON editor in a larger modal
-- Manage indexes, view schema inference, run aggregation pipelines
+- Manage indexes with partial filter expression support, view schema inference, run aggregation pipelines
 - Import / export collections as JSON
-- Run arbitrary MongoDB commands from a built-in command palette
+- Run arbitrary MongoDB commands from a built-in command palette, including explain plan templates
+- Resize query, SQL, aggregation, and command editors to fit your workflow
+- See busy indicators and elapsed time for queries, aggregations, and commands
+- Manage tabs faster with a right-click context menu for closing other tabs or all tabs
 - Role-based access: `dbv-viewer` (read-only) and `dbv-admin` (read + write)
 - **18 supported UI languages**
 
