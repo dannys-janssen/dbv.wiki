@@ -2,46 +2,71 @@
 
 ## Prerequisites
 
-- [Docker](https://docs.docker.com/get-docker/) 24+
-- [Docker Compose](https://docs.docker.com/compose/install/) v2+
-- A running Keycloak instance (see [[Keycloak Setup]])
+- Docker
+- Docker Compose v2
 
 ## Quick start
 
 ```bash
 git clone https://github.com/dannys-janssen/dbv.git
 cd dbv
-cp .env.example .env   # edit values as needed
+cp .env.example .env
+# Edit .env and set a secure KEYCLOAK_ADMIN_PASSWORD
+```
+
+Add the local hostnames:
+
+```bash
+echo '127.0.0.1  dbv.localhost keycloak.localhost' | sudo tee -a /etc/hosts
+```
+
+Start the stack:
+
+```bash
 docker compose up -d
 ```
 
-Then open **https://dbv.localhost** in your browser.
+This starts four services:
 
-> Traefik handles TLS termination. On first run, accept the self-signed cert (dev only). In production, use a real cert via cert-manager or a trusted CA.
-
-## Environment variables
-
-Copy `.env.example` to `.env` and set at minimum:
-
-| Variable | Example |
+| Service | Purpose |
 |---|---|
-| `MONGODB_URI` | `mongodb://root:pass@mongo:27017` |
-| `KEYCLOAK_URL` | `http://keycloak:8080` |
-| `KEYCLOAK_REALM` | `dbv` |
-| `KEYCLOAK_CLIENT_ID` | `dbv-client` |
+| `traefik` | HTTPS reverse proxy and routing |
+| `dbv` | Rust backend + React frontend |
+| `mongo` | MongoDB |
+| `keycloak` | Authentication server |
 
-See [[Configuration]] for the full list.
+Open:
+
+| URL | Description |
+|---|---|
+| `https://dbv.localhost` | dbv application |
+| `https://keycloak.localhost` | Keycloak admin console |
+| `http://localhost:8888` | Traefik dashboard |
+
+> In local development, Traefik serves a self-signed certificate. Your browser will show a warning the first time.
+
+## First login
+
+Before you can use dbv, create Keycloak roles, a user, and a client as described in [[Keycloak Setup]].
+
+## Environment
+
+At minimum, review:
+
+| Variable | Default |
+|---|---|
+| `MONGODB_URI` | `mongodb://mongo:27017` |
+| `MONGODB_DB` | `dbv` |
+| `KEYCLOAK_REALM` | `master` |
+| `KEYCLOAK_CLIENT_ID` | `dbv` |
+| `DBV_HOST` | `dbv.localhost` |
+| `KEYCLOAK_PUBLIC_HOST` | `keycloak.localhost` |
+
+See [[Configuration]] for the full reference.
 
 ## Stopping
 
 ```bash
-docker compose down          # stop containers
-docker compose down -v       # also remove volumes (data loss!)
-```
-
-## Upgrading
-
-```bash
-docker compose pull
-docker compose up -d
+docker compose down
+docker compose down -v
 ```

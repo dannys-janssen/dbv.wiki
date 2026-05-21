@@ -1,37 +1,27 @@
 # OpenAPI / Swagger UI
 
-An interactive API reference is bundled with the app and available without authentication.
+dbv ships with an interactive API reference.
 
-## Accessing Swagger UI
+## URLs
 
-Navigate to **`/docs`** while the app is running:
+| Path | Purpose |
+|---|---|
+| `/docs` | Swagger UI |
+| `/api/openapi.yaml` | Raw OpenAPI 3.0 YAML |
 
-- Local: https://dbv.localhost/docs
-- Production: https://your-domain.com/docs
+The UI is served without authentication. Individual endpoints still enforce their own auth rules.
 
-## Getting a token for testing
+## Testing authenticated endpoints
 
-1. In Swagger UI, scroll to `POST /api/auth/login`
-2. Click **Try it out** → enter your username and password → **Execute**
-3. Copy the `access_token` value from the response
-4. Click **Authorize** (padlock icon, top right)
-5. Paste the token — Swagger UI automatically prepends `Bearer `
-6. Click **Authorize** → **Close**
+1. Open `POST /api/auth/login`
+2. Click **Try it out**
+3. Execute with your username and password
+4. Copy `access_token`
+5. Click **Authorize**
+6. Paste the token without the `Bearer ` prefix
 
-All subsequent requests will include the `Authorization` header.
+Swagger UI stores the token across refreshes with `persistAuthorization: true`.
 
-> `persistAuthorization: true` means the token survives page refresh.
+## Source of truth
 
-## Raw spec
-
-The OpenAPI 3.0 YAML spec is also available at:
-
-```
-GET /api/openapi.yaml
-```
-
-You can import this into Postman, Insomnia, or any other API tool.
-
-## Keeping the spec in sync
-
-The spec lives at `src/openapi.yaml` and is embedded into the binary at compile time via `include_str!`. When adding or modifying routes, update this file in the same PR.
+The spec lives in `src/openapi.yaml` and is embedded into the binary at compile time. If a route changes, update the YAML in the same change.

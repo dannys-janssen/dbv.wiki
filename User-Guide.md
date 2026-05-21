@@ -1,134 +1,122 @@
 # User Guide
 
-## Logging in
+## Signing in
 
-Navigate to **https://dbv.localhost** and enter your Keycloak credentials. After a successful login a JWT is stored in `sessionStorage` and you are redirected to the main browser page.
+Open `https://dbv.localhost`, enter your Keycloak username and password, and sign in. dbv refreshes tokens automatically until the Keycloak SSO session expires.
 
-## Layout
+## Sidebar and connection status
 
-```
-┌──────────────────────────────────────────────────────┐
-│ Header: title · language selector · logout           │
-├──────────────────────────┬───────────────────────────┤
-│ Sidebar                  │ Tab bar                   │
-│ ┌────────┬────────────┐  │ ┌───────────────────────┐ │
-│ │ DBs    │ Collections│  │ │ Tab content           │ │
-│ │        │            │  │ │ (table/tree/…)        │ │
-│ └────────┴────────────┘  │ └───────────────────────┘ │
-└──────────────────────────┴───────────────────────────┘
-```
+- The left sidebar is split into **Databases** and **Collections**
+- Click a database to load its collections
+- Click a collection to open it in a new tab
+- The sidebar is resizable
+- A connection strip shows MongoDB status, masked URI, **Reconnect**, and **Change**
+- The **Change** dialog lets you switch URI, default database, and optional TLS certificate settings without restarting dbv
 
-## Sidebar
+## Databases and collections
 
-- The left sidebar is split into two independently scrolling columns: **Databases** on the left and **Collections** on the right
-- **Click a database** to show its collections in the right column
-- **Click a collection** to open it in a new tab
-- The sidebar is resizable by dragging the divider (default 420 px, up to 700 px)
+- `dbv-admin` can create and drop databases and collections
+- System databases such as `admin`, `config`, and `local` are protected from deletion
+- Dropping a database or collection automatically closes any affected tabs
 
 ## Tabs
 
-Each open collection gets a tab. Tabs show the collection name and can be closed with ×. You can have multiple collections open simultaneously.
+Each collection opens in its own tab.
 
-- **Right-click any tab** to open a context menu with:
-  - **Close Other Tabs** — closes all tabs except the one you right-clicked
-  - **Close All Tabs** — closes every open tab (a new empty tab is created automatically)
+- Opening the same collection again creates another tab
+- Tabs keep their own filter, sort, projection, pagination, view mode, pipeline, and editor state
+- Right-click a tab for **Close Other Tabs** and **Close All Tabs**
+- At least one tab always remains open
 
-## Viewing documents
-
-Documents are displayed in a **table view** by default. Click the tree-view icon in the toolbar to switch to JSON tree view.
+## Documents
 
 ### Query modes
 
-The query bar supports two modes, toggled with the **MQL / SQL** button group:
+The query bar supports two modes:
 
-**MQL mode** (default) — write MongoDB Query Language directly:
-
-| Field | Description |
+| Mode | Description |
 |---|---|
-| Filter | JSON filter expression, e.g. `{"status":"active"}` or `{"age":{"$gt":18}}` |
-| Sort | JSON sort expression, e.g. `{"price":-1}` (descending) or `{"name":1}` (ascending) |
-| Projection | JSON projection, e.g. `{"name":1,"price":1,"_id":0}` |
-| Limit | Maximum number of documents to return |
+| **MQL** | Filter, Sort, and Projection editors with schema-aware Monaco autocomplete |
+| **SQL** | A SQL `SELECT` editor translated into MQL with a live preview |
 
-All fields are powered by Monaco with **schema-aware autocomplete** (field names, BSON types, and operators like `$gt`, `$in`, `$regex`, `$elemMatch` are suggested automatically). Press **Ctrl+Enter** (inside any editor) or **Apply** to run; **Clear** resets all fields.
+Supported SQL translations include `WHERE`, `AND`, `OR`, `NOT`, `LIKE`, `IN`, `BETWEEN`, `IS NULL`, `ORDER BY`, `SELECT`, and `LIMIT`.
 
-- While a query is running the **Apply** button shows **Loading...** and is disabled; an ⏳ status label is displayed alongside
-- After a successful query the elapsed time is shown (for example `42 ms` or `1.23 s`)
-- The Filter, Sort, and Projection editors share a linked **resizable height** - drag the handle below any one of them to resize all three together
+Example:
 
-**SQL mode** — query with familiar SQL `SELECT` syntax:
+```sql
+SELECT name, age FROM users WHERE status = 'active' ORDER BY age DESC LIMIT 20
+```
 
-- Type a standard SQL `SELECT` statement; it is translated to the equivalent MQL automatically
-- A **live MQL preview** is shown below the editor so you can inspect the translation before applying
-- Press **Ctrl+Enter** or **Apply** to run
-- The SQL editor is **resizable** - drag the handle below it to adjust the editor height independently
+### Views
 
-Supported SQL → MQL translations:
+You can switch between:
 
-| SQL clause | MongoDB equivalent |
-|---|---|
-| `WHERE field = 'val'` | `$eq` |
-| `WHERE field != 'val'` | `$ne` |
-| `WHERE field > / >= / < / <= val` | `$gt / $gte / $lt / $lte` |
-| `AND / OR / NOT` | `$and / $or / $nor` |
-| `LIKE '%x%'` | `$regex` |
-| `IN (...) / NOT IN (...)` | `$in / $nin` |
-| `BETWEEN a AND b` | range filter |
-| `IS NULL / IS NOT NULL` | `$eq: null / $ne: null` |
-| `ORDER BY field DESC` | sort |
-| `SELECT col1, col2` | projection |
-| `LIMIT n` | limit |
+- **Table view**
+- **Tree view**
+- **JSON view**
 
-Example: `SELECT name, age FROM users WHERE status = 'active' ORDER BY age DESC LIMIT 20`
+BSON values such as dates, ObjectIds, UUIDs, longs, and decimals are rendered in a readable way across the UI.
 
-### Pagination
+### Selection and bulk actions
 
-Use the ◀ ▶ buttons at the bottom of the document table; page size is configurable (10 / 20 / 50 / 100).
+- Select rows with the checkbox column
+- Use the header checkbox to select the current page
+- The selection bar supports **Export JSON**, **Export BSON**, and **Delete Selected** (`dbv-admin` only)
+- Selection clears when you change page, switch collection, or finish a bulk delete
 
 ## Editing documents
 
-- **Edit**: click the pencil icon on a row → edit in the larger document modal → Save
-- **Delete**: click the trash icon on a row (single) or use bulk select → Delete Selected
-- **Insert**: click **+ New Document** in the toolbar
-- The editor modal can grow to **900 px wide** and **90% of the viewport height**, giving more room for nested fields and longer documents
-- The JSON editor is taller, and the form editor uses larger inputs and a taller scroll area for easier editing
+`dbv-admin` users can create, edit, and delete documents.
 
-## Indexes
+The editor has two modes:
 
-Click the **Indexes** tab in the toolbar to view existing indexes or create new ones.
+| Mode | Description |
+|---|---|
+| **Form** | Type-aware editor generated from the inferred schema |
+| **JSON** | Full Monaco editor with BSON Extended JSON support |
 
-- The table shows index name, key fields and directions, unique/sparse flags, TTL, and **partial filter expression** when present
-- The create-index dialog supports an optional **Partial Filter Expression** so the index only covers documents matching a MongoDB query document such as `{"status": "active"}`
+Form mode includes dedicated widgets for dates, booleans, numbers, ObjectIds, and JSON textareas for complex values. `_id` stays read-only while editing an existing document.
 
-## Schema
+Examples of BSON Extended JSON:
 
-Click the **Schema** tab to see an auto-inferred schema from the first 100 documents.
+```json
+{ "$oid": "507f1f77bcf86cd799439011" }
+{ "$date": "2024-01-01T00:00:00Z" }
+{ "$numberLong": "9007199254740993" }
+```
 
-## Aggregation
+## Aggregate, Update, Schema, and Indexes
 
-Click the **Aggregate** tab to build and run aggregation pipelines.
-
-- Press **Ctrl+Enter** or **Run** to execute
-- While running, the **Run** button is disabled and shows ⏳
-- After a successful run the elapsed time is displayed
-- The pipeline editor is **resizable** - drag the handle below it to adjust the editor height
-- Results are shown in a read-only JSON viewer below the editor
+- **Aggregate** runs pipelines with Monaco editing, elapsed time, and JSON results
+- **Update** runs collection-scoped `updateMany` commands (`dbv-admin` only)
+- **Schema** samples up to 100 documents and shows field paths, observed types, coverage, and nullability
+- **Indexes** lets you view, create, and drop indexes, including TTL and partial filter expressions
 
 ## Commands
 
-Use the **Commands** tab to run raw MongoDB commands from a split-panel command palette.
+The **Commands** tab provides a split-panel MongoDB command runner for `dbv-admin`.
 
-- The collection command group includes **`explain`** (find) and **`explainAggregate`** templates, both defaulting to `"verbosity": "executionStats"`
-- The command editor is **resizable** - drag the handle below it to adjust the editor height independently
-- Press **Run** or **Ctrl+Enter** to execute; while running, the button is disabled and shows ⏳
-- After a successful command the elapsed time is displayed
-- Results are shown in a read-only JSON viewer, and errors are highlighted inline
+- Templates are grouped by server, database, collection, replication, and administration
+- The editor can run against the current database or the `admin` database
+- Explain templates default to `executionStats`
 
-## Import / Export
+## Import and export
 
-- **Export**: toolbar → Export → choose JSON or CSV
-- **Import**: toolbar → Import → drag & drop or browse for a JSON/CSV file
+- **Export JSON** downloads matching documents as formatted JSON
+- **Export BSON** downloads matching documents in BSON format
+- **Import** accepts `.json` and `.bson`
+- Import can optionally replace existing collection data
 
-## Logging out
+## Roles and permissions
 
-Click the logout icon in the header. The JWT is cleared and you are returned to the login screen.
+| Action | `dbv-viewer` | `dbv-admin` |
+|---|:---:|:---:|
+| Browse data | ✅ | ✅ |
+| Run aggregate queries | ✅ | ✅ |
+| View schema and indexes | ✅ | ✅ |
+| Export JSON and BSON | ✅ | ✅ |
+| Create, edit, delete documents | ❌ | ✅ |
+| Import JSON and BSON | ❌ | ✅ |
+| Manage databases and collections | ❌ | ✅ |
+| Create and drop indexes | ❌ | ✅ |
+| Run commands and updates | ❌ | ✅ |

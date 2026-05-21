@@ -1,43 +1,48 @@
 # Keycloak Setup
 
-dbv uses Keycloak for OAuth2/JWT authentication. The Docker Compose file starts a Keycloak container automatically.
+dbv validates Keycloak-issued bearer tokens and reads roles from `realm_access.roles`.
 
-## Default admin credentials
+## Admin console
+
+Open `https://keycloak.localhost` and sign in with the admin credentials from your `.env` file.
+
+Default values from `.env.example`:
 
 | Field | Value |
 |---|---|
-| URL | http://keycloak:8080 (internal) or http://localhost:8081 |
 | Username | `admin` |
-| Password | `admin` (change in production!) |
+| Password | `admin` |
+| Realm used by dbv | `master` |
+| Client ID used by dbv | `dbv` |
 
-## Creating a realm
+## Create roles
 
-1. Log in to the Keycloak admin console
-2. Hover over the realm dropdown (top left) → **Create realm**
-3. Set **Realm name** to `dbv` → **Create**
+1. Open **Realm roles**
+2. Click **Create role**
+3. Create `dbv-admin`
+4. Create `dbv-viewer`
 
-## Creating a client
+`dbv-viewer` is read-only. `dbv-admin` has read and write access.
 
-1. In the `dbv` realm → **Clients** → **Create client**
-2. **Client ID**: `dbv-client`
-3. **Client Protocol**: `openid-connect`
-4. **Root URL**: `https://dbv.localhost`
-5. Set **Valid redirect URIs**: `https://dbv.localhost/*`
-6. Set **Web origins**: `https://dbv.localhost`
-7. **Save**
+## Create a user
 
-## Creating roles
+1. Open **Users** → **Add user**
+2. Enter a username and create the user
+3. Open **Credentials** → **Set password**
+4. Disable **Temporary**
+5. Open **Role mapping** → **Assign role**
+6. Assign either `dbv-admin` or `dbv-viewer`
 
-1. **Realm roles** → **Create role**
-2. Create: `dbv-read` (read-only) and `dbv-write` (full access)
+## Create a client
 
-## Creating a user
+1. Open **Clients** → **Create client**
+2. Set **Client ID** to the value of `KEYCLOAK_CLIENT_ID` in `.env` (default: `dbv`)
+3. Enable **Direct access grants**
+4. Set **Valid redirect URIs** to `https://dbv.localhost/*`
+5. Save
 
-1. **Users** → **Create user**
-2. Set username and email → **Create**
-3. **Credentials** tab → set a password → turn off "Temporary"
-4. **Role mappings** → assign `dbv-read` and/or `dbv-write`
+## Notes
 
-## Token configuration
-
-dbv expects roles inside the JWT under `realm_access.roles`. No mapper changes are needed — this is the default Keycloak behaviour.
+- dbv uses password-grant login through `POST /api/auth/login`
+- Tokens are refreshed through `POST /api/auth/refresh`
+- No custom mapper is required as long as the roles are present in `realm_access.roles`

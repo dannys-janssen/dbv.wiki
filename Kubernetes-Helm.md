@@ -1,46 +1,52 @@
 # Kubernetes / Helm
 
-A Helm chart is included at `kubernetes/helm/dbv/`.
+The Helm chart lives in `kubernetes/helm/dbv/`.
 
-> The chart deploys **only the dbv container**. MongoDB and Keycloak are assumed to be running externally or already deployed in-cluster.
+> The chart deploys **only dbv**. MongoDB and Keycloak must already exist in-cluster or externally.
 
-## Install
+## Minimal install
 
 ```bash
 helm install dbv ./kubernetes/helm/dbv \
-  --set config.mongodbUri="mongodb://user:pass@mongo-host:27017" \
-  --set config.keycloakUrl="https://auth.yourdomain.com" \
+  --set image.repository=ghcr.io/your-org/dbv \
+  --set config.mongodbUri="mongodb://user:pass@mongo:27017" \
+  --set config.keycloakUrl="http://keycloak.keycloak.svc.cluster.local:8080" \
   --set config.keycloakRealm="dbv" \
-  --set config.keycloakClientId="dbv-client" \
-  --set ingress.host="dbv.yourdomain.com"
+  --set config.keycloakClientId="dbv" \
+  --set ingress.hosts[0].host=dbv.example.com
 ```
 
-## Upgrade
+## Existing secret
+
+`MONGODB_URI` can come from an existing Kubernetes Secret:
 
 ```bash
-helm upgrade dbv ./kubernetes/helm/dbv --reuse-values \
-  --set image.tag="1.2.0"
+kubectl create secret generic my-mongo-secret --from-literal=MONGODB_URI="mongodb://..."
+helm install dbv ./kubernetes/helm/dbv --set existingSecret=my-mongo-secret ...
 ```
 
-## Key values
+## Important values
 
 | Value | Default | Description |
 |---|---|---|
-| `image.repository` | `ghcr.io/dannys-janssen/dbv` | Container image |
-| `image.tag` | `latest` | Image tag |
-| `config.mongodbUri` | *(required)* | MongoDB connection string — stored in a Secret |
+| `image.repository` | `ghcr.io/dannys-janssen/dbv` | Image repository |
+| `image.tag` | chart `appVersion` | Image tag override |
+| `config.mongodbUri` | `""` | MongoDB URI stored in a Secret |
 | `config.mongodbDb` | `test` | Default database |
-| `config.keycloakUrl` | *(required)* | Keycloak URL reachable from the pod |
-| `config.keycloakRealm` | *(required)* | Keycloak realm |
-| `config.keycloakClientId` | *(required)* | OAuth2 client ID |
-| `ingress.enabled` | `true` | Create an Ingress resource |
-| `ingress.host` | `dbv.localhost` | Hostname for the Ingress |
-| `replicaCount` | `1` | Number of replicas |
+| `config.keycloakUrl` | `""` | Keycloak URL reachable from the pod |
+| `config.keycloakRealm` | `""` | Keycloak realm |
+| `config.keycloakClientId` | `""` | OAuth2 client ID |
+| `config.mongodbTlsCaFile` | `""` | Optional CA file path |
+| `config.mongodbTlsCertKeyFile` | `""` | Optional client cert/key path |
+| `config.mongodbTlsAllowInvalidCerts` | `"false"` | Allow invalid certs in dev |
+| `existingSecret` | `""` | Existing Secret containing `MONGODB_URI` |
+| `ingress.enabled` | `true` | Create Ingress |
 | `autoscaling.enabled` | `false` | Enable HPA |
 
-## Probes
+## Probes and rollout behavior
 
-Both liveness and readiness probes hit `GET /api/health`.
+- Liveness and readiness probes both hit `GET /api/health`
+- Config and secret changes trigger a rollout through checksum annotations
 
 ## Lint
 

@@ -1,74 +1,79 @@
 # API Reference
 
-The full interactive spec is available at **`/docs`** (Swagger UI). Below is a quick reference.
+The full interactive spec is available at **`/docs`**. This page mirrors the current routes in `src/main.rs`.
 
-For details on request/response bodies, see the [OpenAPI spec](https://github.com/dannys-janssen/dbv/blob/main/src/openapi.yaml) or [[OpenAPI Swagger UI]].
+## Access model
+
+- `GET /api/health` and `GET /api/connection` do **not** require a token
+- `POST /api/auth/login` and `POST /api/auth/refresh` do **not** require a token
+- All other endpoints use `Authorization: Bearer <JWT>`
+
+Roles:
+
+- `dbv-viewer` — read access
+- `dbv-admin` — read + write access
 
 ## Authentication
 
-All endpoints (except `/api/health` and `/api/auth/login`) require:
+| Method | Path | Role | Description |
+|---|---|---|---|
+| POST | `/api/auth/login` | none | Login via Keycloak |
+| POST | `/api/auth/refresh` | none | Refresh an access token |
 
-```
-Authorization: Bearer <JWT>
-```
+## Health and connection
 
-## Endpoints
+| Method | Path | Role | Description |
+|---|---|---|---|
+| GET | `/api/health` | none | Ping MongoDB |
+| GET | `/api/connection` | none | Current connection info |
+| POST | `/api/connection` | viewer+ | Switch to a new MongoDB connection |
+| POST | `/api/connection/reconnect` | viewer+ | Reconnect using stored settings |
 
-### Auth
-| Method | Path | Description |
-|---|---|---|
-| `POST` | `/api/auth/login` | Exchange credentials for JWT |
-| `POST` | `/api/auth/logout` | Invalidate session |
-| `GET` | `/api/auth/me` | Current user info |
+## Databases and collections
 
-### Health
-| Method | Path | Description |
-|---|---|---|
-| `GET` | `/api/health` | Liveness check |
+| Method | Path | Role | Description |
+|---|---|---|---|
+| GET | `/api/databases` | viewer+ | List databases |
+| POST | `/api/databases/{db}` | admin | Create database with initial collection |
+| DELETE | `/api/databases/{db}` | admin | Drop database |
+| GET | `/api/databases/{db}/stats` | viewer+ | Database stats |
+| GET | `/api/databases/{db}/collections` | viewer+ | List collections |
+| POST | `/api/databases/{db}/collections` | admin | Create collection |
+| DELETE | `/api/databases/{db}/collections/{collection}` | admin | Drop collection |
+| GET | `/api/databases/{db}/collections/{collection}/stats` | viewer+ | Collection stats |
 
-### Databases
-| Method | Path | Description |
-|---|---|---|
-| `GET` | `/api/databases` | List all databases |
-| `DELETE` | `/api/databases/{db}` | Drop a database |
+## Documents
 
-### Collections
-| Method | Path | Description |
-|---|---|---|
-| `GET` | `/api/databases/{db}/collections` | List collections |
-| `POST` | `/api/databases/{db}/collections` | Create collection |
-| `DELETE` | `/api/databases/{db}/collections/{coll}` | Drop collection |
-| `GET` | `/api/databases/{db}/collections/{coll}/stats` | Collection stats |
+| Method | Path | Role | Description |
+|---|---|---|---|
+| GET | `/api/databases/{db}/collections/{collection}/documents` | viewer+ | List documents with page/filter/sort/projection |
+| POST | `/api/databases/{db}/collections/{collection}/documents` | admin | Insert a document |
+| DELETE | `/api/databases/{db}/collections/{collection}/documents` | admin | Bulk delete by `_id` list |
+| GET | `/api/databases/{db}/collections/{collection}/documents/{id}` | viewer+ | Get document by `_id` |
+| PUT | `/api/databases/{db}/collections/{collection}/documents/{id}` | admin | Replace document by `_id` |
+| DELETE | `/api/databases/{db}/collections/{collection}/documents/{id}` | admin | Delete document by `_id` |
 
-### Documents
-| Method | Path | Description |
-|---|---|---|
-| `GET` | `/api/databases/{db}/collections/{coll}/documents` | List (filter/sort/page) |
-| `POST` | `/api/databases/{db}/collections/{coll}/documents` | Insert one |
-| `PUT` | `/api/databases/{db}/collections/{coll}/documents/{id}` | Replace one |
-| `DELETE` | `/api/databases/{db}/collections/{coll}/documents/{id}` | Delete one |
-| `DELETE` | `/api/databases/{db}/collections/{coll}/documents` | Delete many (by filter) |
+## Query, schema, indexes, and commands
 
-### Schema & Aggregation
-| Method | Path | Description |
-|---|---|---|
-| `GET` | `/api/databases/{db}/collections/{coll}/schema` | Inferred schema |
-| `POST` | `/api/databases/{db}/collections/{coll}/aggregate` | Run pipeline |
+| Method | Path | Role | Description |
+|---|---|---|---|
+| POST | `/api/databases/{db}/collections/{collection}/aggregate` | viewer+ | Run aggregation pipeline |
+| GET | `/api/databases/{db}/collections/{collection}/schema` | viewer+ | Infer schema from sampled documents |
+| GET | `/api/databases/{db}/collections/{collection}/indexes` | viewer+ | List indexes |
+| POST | `/api/databases/{db}/collections/{collection}/indexes` | admin | Create index |
+| DELETE | `/api/databases/{db}/collections/{collection}/indexes/{name}` | admin | Drop index |
+| POST | `/api/databases/{db}/run_command` | admin | Run a MongoDB command |
 
-### Indexes
-| Method | Path | Description |
-|---|---|---|
-| `GET` | `/api/databases/{db}/collections/{coll}/indexes` | List indexes |
-| `POST` | `/api/databases/{db}/collections/{coll}/indexes` | Create index (supports partial filter expression) |
-| `DELETE` | `/api/databases/{db}/collections/{coll}/indexes/{name}` | Drop index |
+## Transfer
 
-### Import / Export
-| Method | Path | Description |
-|---|---|---|
-| `GET` | `/api/databases/{db}/collections/{coll}/export` | Export JSON/CSV |
-| `POST` | `/api/databases/{db}/collections/{coll}/import` | Import JSON/CSV |
+| Method | Path | Role | Description |
+|---|---|---|---|
+| GET | `/api/databases/{db}/collections/{collection}/export` | viewer+ | Export JSON |
+| GET | `/api/databases/{db}/collections/{collection}/export/bson` | viewer+ | Export BSON |
+| POST | `/api/databases/{db}/collections/{collection}/import` | admin | Import JSON |
+| POST | `/api/databases/{db}/collections/{collection}/import/bson` | admin | Import BSON |
 
-### Commands
-| Method | Path | Description |
-|---|---|---|
-| `POST` | `/api/databases/{db}/command` | Run raw MongoDB command, including explain plan templates |
+## OpenAPI
+
+- Raw spec: `GET /api/openapi.yaml`
+- UI: [[OpenAPI Swagger UI]]

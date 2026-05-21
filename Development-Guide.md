@@ -2,135 +2,111 @@
 
 ## Prerequisites
 
-- Rust (stable, via [rustup](https://rustup.rs/))
+- Rust stable
 - Node.js 24+
-- Docker + Docker Compose
-- `cargo-watch` (optional, for hot reload)
+- Docker + Docker Compose v2
 
-## Running locally
+## Local development
+
+### 1. Start infrastructure
 
 ```bash
-# Start dependencies (MongoDB + Keycloak) only
-docker compose up mongo keycloak traefik -d
+docker compose up -d traefik mongo keycloak
+```
 
-# Backend
-MONGODB_URI=mongodb://root:secret@localhost:27017 \
-KEYCLOAK_URL=http://localhost:8081 \
-KEYCLOAK_REALM=dbv \
-KEYCLOAK_CLIENT_ID=dbv-client \
+### 2. Run the backend
+
+```bash
+cp .env.example .env
+# Edit .env — set MONGODB_URI=mongodb://localhost:27017 if you want a local backend
+export $(grep -v '^#' .env | xargs)
 cargo run
+```
 
-# Frontend (separate terminal)
+The backend listens on `http://localhost:8080`.
+
+### 3. Run the frontend
+
+```bash
 cd frontend
 npm install
 npm run dev
 ```
 
-The Vite dev server proxies `/api` to `http://localhost:8080`.
+Vite serves the UI on `http://localhost:5173` and proxies `/api` to `http://localhost:8080`.
 
-## Code structure
-
-```
-dbv/
-├── src/
-│   ├── main.rs          # Axum setup, routes
-│   ├── auth/
-│   │   ├── mod.rs       # JWT validation, JWKS cache
-│   │   └── rbac.rs      # ReadAccess / WriteAccess extractors
-│   ├── db/
-│   │   └── mod.rs       # DbClient MongoDB wrapper
-│   ├── routes/
-│   │   ├── auth.rs      # Login/logout/me handlers
-│   │   ├── data.rs      # All data route handlers
-│   │   └── health.rs    # Health check
-│   └── openapi.yaml     # OpenAPI 3.0 spec (embedded)
-├── frontend/
-│   ├── src/
-│   │   ├── pages/       # BrowserPage, LoginPage
-│   │   ├── components/  # Reusable UI components
-│   │   ├── locales/     # i18n translation files (18 languages)
-│   │   └── i18n.ts      # i18next configuration
-│   └── vite.config.ts
-├── kubernetes/
-│   └── helm/dbv/        # Helm chart
-├── Dockerfile
-└── docker-compose.yml
-```
-
-## Unit tests
-
-The project has unit tests for both the Rust backend and frontend utilities. Run them before every PR.
-
-### Rust
+### 4. Production build
 
 ```bash
-cargo test
+cd frontend && npm run build && cd ..
+cargo build --release
 ```
 
-Key test modules:
+## Project structure
 
-| Module | What is tested |
-|---|---|
-| `src/auth/mod.rs` | JWT validation, JWKS cache, claims extraction |
-| `src/config.rs` | Env var parsing and defaults |
-| `src/db/mod.rs` | `mask_uri_password` and URI helpers |
-| `src/errors.rs` | `AppError` → HTTP response mapping |
-| `src/routes/data.rs` | Route handler logic |
+```text
+src/
+├── main.rs
+├── config.rs
+├── state.rs
+├── errors.rs
+├── auth/
+│   ├── mod.rs
+│   └── rbac.rs
+├── db/mod.rs
+└── routes/
+    ├── auth_proxy.rs
+    ├── connection.rs
+    ├── data.rs
+    ├── health.rs
+    ├── openapi.rs
+    ├── schema.rs
+    └── transfer.rs
 
-### Frontend
-
-```bash
-cd frontend && npm test
+frontend/src/
+├── api/
+├── components/
+├── context/
+├── locales/
+├── pages/
+└── utils/
 ```
 
-Key test files:
+## Validation commands
 
-| File | What is tested |
-|---|---|
-| `src/utils/bsonFormat.test.ts` | BSON Extended JSON display helpers |
-| `src/utils/mongoSchema.test.ts` | JSON Schema builders for Monaco autocomplete |
-| `src/utils/sqlToMql.test.ts` | SQL→MQL translator (WHERE, ORDER BY, SELECT, LIMIT) |
-
-## Before every commit
+Backend:
 
 ```bash
-cargo fmt --all
+cargo fmt --all -- --check
 cargo clippy --all-targets --all-features -- -D warnings
-cargo test
-cd frontend && npm run build
+cargo test --all-features
 ```
 
-CI enforces all four checks. Failing any will block the PR.
-
-## PR workflow
-
-1. Create a branch: `git checkout -b feat/my-feature`
-2. Make changes and run checks above
-3. Commit with a conventional message: `feat:`, `fix:`, `chore:`, `docs:`
-4. Push and open a PR: `gh pr create --base main`
-5. CI must be green before merging
-
-## Releasing
-
-Tag the commit you want to release:
+Frontend:
 
 ```bash
-git tag v1.2.3
-git push origin v1.2.3
+cd frontend
+npm run build
+npm test
 ```
 
-The Docker workflow automatically builds and publishes the multi-arch image to `ghcr.io/dannys-janssen/dbv:1.2.3`, `:1.2`, `:1`, and `:latest`.
+## Adding a new route
 
-If you need to publish the image without cutting a release tag, run the Docker workflow manually from GitHub Actions. The published image also includes OCI metadata labels so registries can classify it correctly.
+1. Add the handler in `src/routes/<feature>.rs`
+2. Register it in `src/main.rs`
+3. Export the module from `src/routes/mod.rs`
+4. Add the frontend client call in `frontend/src/api/mongo.ts`
+5. Update `src/openapi.yaml`
+6. Add translations for any new UI strings
 
-## Adding a new API endpoint
+## Areas worth knowing
 
-1. Add the handler function in `src/routes/`
-2. Register the route in `src/main.rs`
-3. Add the OpenAPI entry in `src/openapi.yaml`
-4. Update the frontend API client if needed
-5. Add translations if the feature surfaces new UI strings
+- JWT validation and JWKS caching live in `src/auth/mod.rs`
+- Role enforcement lives in `src/auth/rbac.rs`
+- MongoDB connection management lives in `src/db/mod.rs` and `src/routes/connection.rs`
+- SQL-to-MQL translation lives in `frontend/src/utils/sqlToMql.ts`
+- Monaco JSON schemas live in `frontend/src/utils/mongoSchema.ts`
 
-## Adding a new language
+## Internationalisation
 
 See [[Internationalisation]].

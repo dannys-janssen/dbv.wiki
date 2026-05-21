@@ -1,54 +1,43 @@
 # CI/CD
 
-## Workflows
+## CI workflow
 
-### CI (`.github/workflows/ci.yml`)
-
-Runs on every **push** and **pull request** to `main`.
+`.github/workflows/ci.yml` runs on pushes and pull requests to `main`.
 
 | Job | Steps |
 |---|---|
-| **Rust** | `cargo fmt --check` → `cargo clippy -D warnings` → `cargo test` |
-| **Frontend** | `npm ci` → `npm run build` → `npm test` |
+| Rust | `cargo fmt --all -- --check`, `cargo clippy --all-targets --all-features -- -D warnings`, `cargo test --all-features` |
+| Frontend | `npm ci`, `npm run build` |
 
-Workflows use explicit `permissions` blocks (principle of least privilege) to satisfy code-scanning security rules.
+The workflow uses explicit permissions and concurrency cancellation.
 
-### Docker (`.github/workflows/docker.yml`)
+## Docker workflow
 
-Runs on **`v*.*.*` tags** and via **manual dispatch**.
+`.github/workflows/docker.yml` runs on `v*.*.*` tags and `workflow_dispatch`.
 
-- Builds multi-arch image: `linux/amd64` + `linux/arm64`
-- Pushes to **`ghcr.io/dannys-janssen/dbv`**
-- Adds OCI labels for authors, vendor, title, documentation, source, description, and license metadata
+- Builds `linux/amd64` and `linux/arm64`
+- Pushes to `ghcr.io/dannys-janssen/dbv`
+- Publishes OCI metadata labels
+- Uses GitHub Actions cache for Docker layers
 
 | Trigger | Tags produced |
 |---|---|
-| Manual dispatch | `:latest`, `:sha-<short>` |
-| Tag `v1.2.3` | `:latest`, `:1.2.3`, `:1.2`, `:1`, `:sha-<short>` |
+| Manual dispatch | `latest`, `sha-<short>` |
+| Tag `v1.2.3` | `latest`, `1.2.3`, `1.2`, `1`, `sha-<short>` |
 
-### Dependabot
-
-Weekly PRs for Cargo, npm, and GitHub Actions version pins.
-
-## Releasing
+## Releases
 
 ```bash
-git tag v1.2.3
-git push origin v1.2.3
+git tag v1.0.0
+git push origin v1.0.0
 ```
 
-You can also trigger the Docker workflow manually from the **Actions** tab when you need an on-demand publish without creating a new release tag.
+That triggers image publishing to GitHub Container Registry.
 
-## Development workflow
+## Dependabot
 
-```bash
-git checkout -b feat/my-change
-# ... make changes ...
-cargo fmt --all
-cargo clippy --all-targets --all-features -- -D warnings
-cargo test
-cd frontend && npm run build
-git commit -m "feat: description"
-git push -u origin feat/my-change
-gh pr create --base main
-```
+`.github/dependabot.yml` opens weekly updates for:
+
+- Cargo dependencies
+- npm dependencies
+- GitHub Actions

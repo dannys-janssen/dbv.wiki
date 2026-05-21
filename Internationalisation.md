@@ -1,53 +1,47 @@
 # Internationalisation (i18n)
 
-The UI is fully localised using **react-i18next**.
+dbv uses **react-i18next** and currently ships with **18** language files.
 
 ## Supported languages
 
-| Code | Language | Flag |
-|---|---|---|
-| `en` | English (US) | 🇺🇸 |
-| `de` | Deutsch | 🇩🇪 |
-| `fr` | Français | 🇫🇷 |
-| `da` | Dansk | 🇩🇰 |
-| `nl` | Nederlands | 🇳🇱 |
-| `es` | Español | 🇪🇸 |
-| `it` | Italiano | 🇮🇹 |
-| `pt` | Português | 🇧🇷 |
-| `ar` | العربية | 🇸🇦 |
-| `hi` | हिन्दी | 🇮🇳 |
-| `ja` | 日本語 | 🇯🇵 |
-| `zh-CN` | 中文 (Simplified) | 🇨🇳 |
-| `el` | Ελληνικά | 🇬🇷 |
-| `ko` | 한국어 | 🇰🇷 |
-| `pl` | Polski | 🇵🇱 |
-| `ru` | Русский | 🇷🇺 |
-| `uk` | Українська | 🇺🇦 |
-| `ur` | اردو | 🇵🇰 |
+| Code | Language |
+|---|---|
+| `en` | English |
+| `de` | German |
+| `fr` | French |
+| `da` | Danish |
+| `nl` | Dutch |
+| `es` | Spanish |
+| `it` | Italian |
+| `pt` | Portuguese |
+| `ar` | Arabic |
+| `el` | Greek |
+| `hi` | Hindi |
+| `ja` | Japanese |
+| `ko` | Korean |
+| `pl` | Polish |
+| `ru` | Russian |
+| `uk` | Ukrainian |
+| `ur` | Urdu |
+| `zh-CN` | Simplified Chinese |
 
 ## How it works
 
-- Language is **auto-detected** from the browser's `navigator.language` on first visit
-- Selected language is **persisted** in `localStorage` under key `dbv-language`
-- Falls back to **English** for any missing translation key
-- The `LanguageSelector` dropdown appears on the Login card and in the BrowserPage header
+- The initial language is detected from `navigator.language`
+- The selected language is stored in `localStorage` under `dbv-language`
+- The language selector appears on the login screen and in the main app header
 
-## Adding a new language
+## Adding a language
 
 1. Copy `frontend/src/locales/en.json` to `frontend/src/locales/<code>.json`
-2. Translate all values (keep all keys identical)
-3. Open `frontend/src/i18n.ts`:
-   - Add `import xx from './locales/xx.json';`
-   - Add `{ code: 'xx', label: 'Language name', flag: '🏳️' }` to `LANGUAGES`
-   - Add `xx: { translation: xx }` to the `resources` object
-4. Run `npm run build` to verify
-5. Open a PR
+2. Translate all values without changing the keys
+3. Register the locale in `frontend/src/i18n.ts`
+4. Add it to the `LANGUAGES` export
+5. Run the frontend build
 
 ## Key files
 
 | File | Purpose |
 |---|---|
-| `frontend/src/i18n.ts` | i18next config, `LANGUAGES` array, resource map |
-| `frontend/src/locales/en.json` | Base English translations — source of truth |
-| `frontend/src/locales/<code>.json` | Per-language translation files |
-| `frontend/src/components/LanguageSelector.tsx` | Flag + name dropdown |
+| `frontend/src/i18n.ts` | i18next configuration and language list |
+| `frontend/src/locales/*.json` | Translation resources |

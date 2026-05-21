@@ -2,48 +2,57 @@
 
 ## Container topology
 
-```
-Browser
-  │  HTTPS
-  ▼
-Traefik (reverse proxy / TLS termination)
-  │  HTTP  
-  ├──▶ dbv (Rust/Axum + embedded React SPA)
-  │         │  MongoDB wire protocol
-  │         ├──▶ MongoDB
-  │         │  HTTPS (JWKS endpoint)
-  │         └──▶ Keycloak
-  └──▶ Keycloak (admin console)
+```text
+browser (HTTPS)
+  └── Traefik v3
+        ├── https://dbv.localhost       → dbv:8080
+        └── https://keycloak.localhost  → keycloak:8080
+
+dbv
+  ├── Axum API under /api/*
+  ├── static React build from frontend/dist
+  ├── MongoDB client connection
+  └── Keycloak JWKS validation
 ```
 
 ## Tech stack
 
 | Layer | Technology |
 |---|---|
-| Backend | Rust · Axum 0.8 · Tokio async runtime |
-| Database driver | mongodb 3 (official async driver) |
-| Auth | JWT validation via JWKS (Keycloak) |
-| Frontend | React 18 · TypeScript · Vite |
-| Styling | CSS modules |
-| i18n | react-i18next (12 languages) |
-| API docs | utoipa + Swagger UI (`/docs`) |
-| Container | Multi-arch Docker image (amd64 + arm64) |
-| Proxy | Traefik v3 |
-| Orchestration | Docker Compose · Helm chart |
+| Backend | Rust, Axum 0.8, Tokio |
+| MongoDB driver | `mongodb` 3.7 |
+| Frontend | React 19, TypeScript, Vite 8 |
+| Auth | Keycloak OIDC, RS256 JWT validation via JWKS |
+| API docs | Embedded OpenAPI YAML + Swagger UI |
+| Proxy / TLS | Traefik v3 |
+| Deployment | Docker Compose and Helm |
 
 ## Request flow
 
-1. Browser sends `Authorization: Bearer <JWT>` with every API request
-2. Axum middleware fetches the JWKS from Keycloak (cached for 5 minutes)
-3. JWT signature is verified; `realm_access.roles` is checked
-4. `ReadAccess` extractor requires role `dbv-read`; `WriteAccess` requires `dbv-write`
-5. Route handler calls `DbClient` which wraps the MongoDB async driver
-6. Response is serialised to JSON and returned
+1. The browser calls `/api/*` with a bearer token
+2. dbv validates the JWT against Keycloak's JWKS endpoint
+3. `ReadAccess` and `WriteAccess` enforce `dbv-viewer` and `dbv-admin`
+4. Route handlers use a shared `DbClient`
+5. Responses are returned as JSON or BSON-aware payloads
 
-## Single binary
+## Backend structure
 
-The React SPA is built at Docker image build time and embedded into the Rust binary via `include_str!` / static file serving. No separate web server is needed — the same Axum process serves both the API (`/api/*`) and the frontend.
+- `src/main.rs` wires the router and static file serving
+- `src/auth/mod.rs` handles claims extraction and JWKS caching
+- `src/auth/rbac.rs` enforces read/write roles
+- `src/db/mod.rs` owns the MongoDB client and connection metadata
+- `src/routes/data.rs` handles CRUD, aggregate, stats, indexes, and commands
+- `src/routes/transfer.rs` handles JSON and BSON import/export
+- `src/routes/connection.rs` handles connection inspection and reconnect/swap
+
+## Frontend structure
+
+- `frontend/src/pages/BrowserPage.tsx` owns the app shell and tabs
+- `frontend/src/components/CollectionView.tsx` owns per-collection state
+- `frontend/src/utils/sqlToMql.ts` translates SQL `SELECT` to MQL state
+- `frontend/src/utils/mongoSchema.ts` builds Monaco JSON schemas
+- `frontend/src/utils/bsonFormat.ts` renders Extended JSON values cleanly
 
 ## BSON handling
 
-MongoDB's native BSON types (ObjectId, Date, Decimal128, etc.) are serialised to MongoDB Extended JSON v2 format for the API. The frontend renders these with type-aware display components.
+dbv uses MongoDB Extended JSON for document editing and transport. The UI understands both relaxed and canonical forms for values such as dates, ObjectIds, UUIDs, long integers, and decimals.

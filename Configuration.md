@@ -1,39 +1,60 @@
 # Configuration
 
-All configuration is passed via environment variables. When using Docker Compose, set them in a `.env` file at the project root.
+All backend configuration comes from environment variables. In Docker Compose, set them in `.env`.
 
-## Required variables
+## Core variables
+
+| Variable | Required | Default | Description |
+|---|:---:|---|---|
+| `MONGODB_URI` | ✅ | — | MongoDB connection string |
+| `MONGODB_DB` | ✅ | — | Default database |
+| `KEYCLOAK_URL` | ✅ | — | Keycloak base URL reachable from dbv |
+| `KEYCLOAK_REALM` | ✅ | — | Keycloak realm |
+| `KEYCLOAK_CLIENT_ID` | ✅ | — | OAuth2 client ID |
+| `SERVER_HOST` |  | `0.0.0.0` | Bind host |
+| `SERVER_PORT` |  | `8080` | Bind port |
+| `FRONTEND_DIST` |  | `./frontend/dist` | Built frontend assets |
+| `DBV_HOST` |  | `dbv.localhost` | Public dbv hostname |
+| `KEYCLOAK_PUBLIC_HOST` |  | `keycloak.localhost` | Public Keycloak hostname |
+| `TLS_RESOLVER` |  | *(blank)* | Traefik resolver; use `letsencrypt` in production |
+| `ACME_EMAIL` |  | `admin@example.com` | Let's Encrypt email |
+
+## MongoDB URI examples
+
+| Scenario | Example |
+|---|---|
+| Standalone | `mongodb://localhost:27017` |
+| With auth | `mongodb://user:pass@host:27017/?authSource=admin` |
+| Replica set | `mongodb://h1,h2,h3/?replicaSet=myRS` |
+| Atlas SRV | `mongodb+srv://user:pass@cluster.mongodb.net/?retryWrites=true&w=majority` |
+| TLS | `mongodb://user:pass@host:27017/?tls=true` |
+
+## TLS overrides
+
+Use these when TLS certificate files cannot be expressed directly in the URI:
 
 | Variable | Description |
 |---|---|
-| `MONGODB_URI` | Full MongoDB connection string (e.g. `mongodb://user:pass@host:27017`) |
-| `KEYCLOAK_URL` | Keycloak base URL reachable from the dbv container |
-| `KEYCLOAK_REALM` | Keycloak realm name |
-| `KEYCLOAK_CLIENT_ID` | OAuth2 client ID registered in Keycloak |
-
-## Optional variables
-
-| Variable | Default | Description |
-|---|---|---|
-| `MONGODB_DB` | `test` | Default database to open on startup |
-| `LISTEN_ADDR` | `0.0.0.0:8080` | Address and port the Axum server binds to |
-| `RUST_LOG` | `info` | Log level (`trace`, `debug`, `info`, `warn`, `error`) |
-
-## TLS / certificates
-
-TLS is handled by **Traefik** in Docker Compose and by the **ingress controller** in Kubernetes. The dbv container itself always listens on plain HTTP internally.
+| `MONGODB_TLS_CA_FILE` | PEM CA certificate path |
+| `MONGODB_TLS_CERT_KEY_FILE` | PEM client certificate + private key path |
+| `MONGODB_TLS_ALLOW_INVALID_CERTS` | `true` to skip certificate validation in development |
 
 ## Example `.env`
 
 ```env
-MONGODB_URI=mongodb://root:secret@mongo:27017
-MONGODB_DB=myapp
-KEYCLOAK_URL=http://keycloak:8080
-KEYCLOAK_REALM=dbv
-KEYCLOAK_CLIENT_ID=dbv-client
-RUST_LOG=info
+MONGODB_URI=mongodb://mongo:27017
+MONGODB_DB=dbv
+KEYCLOAK_REALM=master
+KEYCLOAK_CLIENT_ID=dbv
+KEYCLOAK_ADMIN=admin
+KEYCLOAK_ADMIN_PASSWORD=change_me
+DBV_HOST=dbv.localhost
+KEYCLOAK_PUBLIC_HOST=keycloak.localhost
+TLS_RESOLVER=
+ACME_EMAIL=admin@example.com
 ```
 
-## Kubernetes / Helm
+## Related pages
 
-See [[Kubernetes Helm]] for how these variables map to Helm values.
+- [[Getting Started]]
+- [[Kubernetes Helm]]
