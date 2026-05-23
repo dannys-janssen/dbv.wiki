@@ -62,6 +62,7 @@ BSON values such as dates, ObjectIds, UUIDs, longs, and decimals are rendered in
 - Select rows with the checkbox column
 - Use the header checkbox to select the current page
 - The selection bar supports **Export JSON**, **Export BSON**, and **Delete Selected** (`dbv-admin` only)
+- **Delete Selected** sends the checked document `_id` values to the bulk delete endpoint
 - Selection clears when you change page, switch collection, or finish a bulk delete
 
 ## Editing documents
@@ -85,12 +86,27 @@ Examples of BSON Extended JSON:
 { "$numberLong": "9007199254740993" }
 ```
 
-## Aggregate, Update, Schema, and Indexes
+## Aggregate, Update, Delete, Schema, and Indexes
 
 - **Aggregate** runs pipelines with Monaco editing, elapsed time, and JSON results
 - **Update** runs collection-scoped `updateMany` commands (`dbv-admin` only)
+- **Delete** runs collection-scoped `deleteMany` operations with tuple-style `(filter, options)` input (`dbv-admin` only)
 - **Schema** samples up to 100 documents and shows field paths, observed types, coverage, and nullability
 - **Indexes** lets you view, create, and drop indexes, including TTL and partial filter expressions
+
+Example Delete input:
+
+```js
+(
+  { "status": "inactive" },
+  {
+    "hint": "_id_",
+    "maxTimeMS": 30000
+  }
+)
+```
+
+The Delete tab uses MongoDB driver's `collection.delete_many(filter, options)` method for the current collection.
 
 ## Commands
 
@@ -99,6 +115,19 @@ The **Commands** tab provides a split-panel MongoDB command runner for `dbv-admi
 - Templates are grouped by server, database, collection, replication, and administration
 - The editor can run against the current database or the `admin` database
 - Explain templates default to `executionStats`
+- The collection command templates include **update** (`multi: true`) and **delete** (`limit: 0`) for the active collection
+- The **delete** command template runs a MongoDB `delete` command through `/api/databases/{db}/run_command`
+
+Example command template payload:
+
+```json
+{
+  "delete": "users",
+  "deletes": [
+    { "q": { "status": "inactive" }, "limit": 0 }
+  ]
+}
+```
 
 ## Import and export
 

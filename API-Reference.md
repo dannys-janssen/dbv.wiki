@@ -48,10 +48,26 @@ Roles:
 |---|---|---|---|
 | GET | `/api/databases/{db}/collections/{collection}/documents` | viewer+ | List documents with page/filter/sort/projection |
 | POST | `/api/databases/{db}/collections/{collection}/documents` | admin | Insert a document |
-| DELETE | `/api/databases/{db}/collections/{collection}/documents` | admin | Bulk delete by `_id` list |
+| DELETE | `/api/databases/{db}/collections/{collection}/documents` | admin | Bulk delete by `_id` list or `deleteMany`-style `filter` payload |
 | GET | `/api/databases/{db}/collections/{collection}/documents/{id}` | viewer+ | Get document by `_id` |
 | PUT | `/api/databases/{db}/collections/{collection}/documents/{id}` | admin | Replace document by `_id` |
 | DELETE | `/api/databases/{db}/collections/{collection}/documents/{id}` | admin | Delete document by `_id` |
+
+Bulk delete supports two request shapes:
+
+```json
+{ "ids": ["507f1f77bcf86cd799439011", "custom-id"] }
+```
+
+```json
+{
+  "filter": { "status": "inactive" },
+  "options": {
+    "hint": "_id_",
+    "maxTimeMS": 30000
+  }
+}
+```
 
 ## Query, schema, indexes, and commands
 
@@ -63,6 +79,22 @@ Roles:
 | POST | `/api/databases/{db}/collections/{collection}/indexes` | admin | Create index |
 | DELETE | `/api/databases/{db}/collections/{collection}/indexes/{name}` | admin | Drop index |
 | POST | `/api/databases/{db}/run_command` | admin | Run a MongoDB command |
+
+`POST /api/databases/{db}/run_command` can also execute collection-scoped delete commands. Example:
+
+```json
+{
+  "command": {
+    "delete": "users",
+    "deletes": [
+      { "q": { "status": "inactive" }, "limit": 0 }
+    ]
+  },
+  "admin": false
+}
+```
+
+`limit: 0` deletes all matching documents for the collection command, which matches the built-in **delete** command template in the UI.
 
 ## Transfer
 
